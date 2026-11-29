@@ -1,0 +1,10 @@
+services:
+  ros2:
+    image: osrf/ros:jazzy-desktop
+    volumes:
+      - ./ros2_ws:/ros2_ws
+    working_dir: /ros2_ws
+    environment:
+      - ROS_DOMAIN_ID=1
+    command: sleep infinity
+    init: true
