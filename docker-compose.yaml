@@ -4,6 +4,7 @@ services:
     user: "1000:1000"  
     volumes:
       - ./ros2_ws:/ros2_ws
+      - ./docker/bashrc:/home/ubuntu/.bashrc:ro
     working_dir: /ros2_ws
     environment:
       - ROS_DOMAIN_ID=1
