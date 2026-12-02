@@ -115,5 +115,18 @@ if ! shopt -oq posix; then
     . /etc/bash_completion
   fi
 fi
+
+# ROS 2:
+source /opt/ros/jazzy/setup.bash
+[ -f /ros2_ws/install/setup.bash ] && source /ros2_ws/install/setup.bash
+
+# autocomplete for colcon
+[ -f /usr/share/colcon_argcomplete/hook/colcon-argcomplete.bash ] && \
+    source /usr/share/colcon_argcomplete/hook/colcon-argcomplete.bash
+
+# build aliases
+alias cb='cd /ros2_ws && colcon build --symlink-install'
+alias sws='source /ros2_ws/install/setup.bash'
+
 # MY OWN COMMAND PROMPT:
 PS1="[\e[0;32m\u\e[m@\e[0;35m\h\e[m \e[0;35m\w\e[m]\$ "

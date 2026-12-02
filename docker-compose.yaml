@@ -1,6 +1,7 @@
 services:
   ros2:
-    image: osrf/ros:jazzy-desktop
+    build: ./docker
+    image: ros2-intro:jazzy
     user: "1000:1000"  
     volumes:
       - ./ros2_ws:/ros2_ws
