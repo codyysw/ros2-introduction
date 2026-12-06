@@ -64,16 +64,17 @@ public:
         auto timer_callback = [this]() -> void {
             auto msg = std_msgs::msg::Float32();
             msg.data = m_reader.get_usage();
-            RCLCPP_INFO(this->get_logger(),"[CPU %%USAGE]: %.2f", msg.data);
+            RCLCPP_DEBUG(this->get_logger(),"[CPU %%USAGE]: %.2f", msg.data);
             this->m_publisher->publish(msg);
         };
-        m_timer = this->create_wall_timer(std::chrono::milliseconds(100), timer_callback);
+        m_timer = this->create_wall_timer(std::chrono::milliseconds(DELAY), timer_callback);
     }
 
 private:
     CpuReader m_reader;
     rclcpp::Publisher<std_msgs::msg::Float32>::SharedPtr m_publisher;
     rclcpp::TimerBase::SharedPtr m_timer;
+    constexpr static size_t DELAY = 50;
 };
 
 int main(int argc, char * argv[])

@@ -13,32 +13,29 @@
 class PackageHandler
 {
 public:
-    PackageHandler()
+    PackageHandler() : m_bufferSum{0}, m_bufferSize{0}
     {
-        buffer.reserve(MAX_BUFFER);
+
     }
     std::optional<float> flush() {
         if (!isReadyToFlush()) {
             return std::nullopt;
         }
-        float sum = 0.0f;
-        for (const auto& msg : buffer) {
-            sum += msg.data;
-        }
-        float avg = sum / buffer.size();
-
-        buffer.clear();
-        buffer.reserve(MAX_BUFFER);
+        float avg = m_bufferSum / m_bufferSize;
+        m_bufferSum = 0;
+        m_bufferSize = 0;
         return avg;
     }
     void feedBuffer(const std_msgs::msg::Float32& msg)
     {
-        buffer.push_back(msg);
+        m_bufferSum += msg.data;
+        m_bufferSize++;
     }
 private:
-    constexpr static size_t MAX_BUFFER = 15;
-    bool isReadyToFlush() { return buffer.size() >= 10; }
-    std::vector<std_msgs::msg::Float32> buffer;
+    constexpr static size_t MAX_BUFFER = 10;
+    bool isReadyToFlush() const { return m_bufferSize >= MAX_BUFFER; }
+    float m_bufferSum = 0;
+    size_t m_bufferSize = 0;
 };
 
 class DataFilter : public rclcpp::Node
