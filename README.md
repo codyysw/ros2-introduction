@@ -1,5 +1,5 @@
 # ros2-introduction
-This repo is a sandbox for learning Docker and ROS 2 basics.
+This repo is a sandbox for learning Docker and ROS 2 basics. Below there's a docker cheatsheet created by me
 
 
 ### Enter the container from CLI
