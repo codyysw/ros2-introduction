@@ -11,15 +11,20 @@ find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
 
 add_executable(data_collector src/data_collector.cpp)
+ament_target_dependencies(data_collector
+  rclcpp
+  std_msgs
+)
 
-ament_target_dependencies(
-  data_collector
+add_executable(data_filter src/data_filter.cpp)
+ament_target_dependencies(data_filter
   rclcpp
   std_msgs
 )
 
 install(TARGETS
   data_collector
+  data_filter
   DESTINATION lib/${PROJECT_NAME}
 )
 

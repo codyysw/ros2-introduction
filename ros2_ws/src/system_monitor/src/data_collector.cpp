@@ -55,26 +55,31 @@ private:
 };
 
 
-class SystemMonitor : public rclcpp::Node
+class DataCollector : public rclcpp::Node
 {
 public:
-    SystemMonitor() : Node("system_monitor")
+    DataCollector() : Node("data_collector")
     {
-
+        m_publisher = this->create_publisher<std_msgs::msg::Float32>("raw_data", 10);
+        auto timer_callback = [this]() -> void {
+            auto msg = std_msgs::msg::Float32();
+            msg.data = m_reader.get_usage();
+            RCLCPP_INFO(this->get_logger(),"[CPU %%USAGE]: %.2f", msg.data);
+            this->m_publisher->publish(msg);
+        };
+        m_timer = this->create_wall_timer(std::chrono::milliseconds(100), timer_callback);
     }
 
 private:
     CpuReader m_reader;
     rclcpp::Publisher<std_msgs::msg::Float32>::SharedPtr m_publisher;
+    rclcpp::TimerBase::SharedPtr m_timer;
 };
 
-int main(int argc, char **argv)
+int main(int argc, char * argv[])
 {
   rclcpp::init(argc, argv);
-  auto node = std::make_shared<rclcpp::Node>("test_node");
-
-  RCLCPP_INFO(node->get_logger(), "Dziala!");
-
+  rclcpp::spin(std::make_shared<DataCollector>());
   rclcpp::shutdown();
   return 0;
 }
