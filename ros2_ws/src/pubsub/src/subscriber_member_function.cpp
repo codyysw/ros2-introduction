@@ -16,7 +16,7 @@
 #include <memory>
 
 #include "rclcpp/rclcpp.hpp"
-#include "std_msgs/msg/string.hpp"
+#include "tutorial_interfaces/msg/my_num.hpp"                                       // CHANGE
 
 using std::placeholders::_1;
 
@@ -26,16 +26,15 @@ public:
   MinimalSubscriber()
   : Node("minimal_subscriber")
   {
-    subscription_ = this->create_subscription<std_msgs::msg::String>(
-      "topic", 10, std::bind(&MinimalSubscriber::topic_callback, this, _1));
+    auto topic_callback = [this](const tutorial_interfaces::msg::MyNum & msg){     // CHANGE
+      RCLCPP_INFO_STREAM(this->get_logger(), "I heard: '" << msg.num << "'");    // CHANGE
+    };
+    subscription_ = this->create_subscription<tutorial_interfaces::msg::MyNum>(    // CHANGE
+      "topic", 10, topic_callback);
   }
 
 private:
-  void topic_callback(const std_msgs::msg::String & msg) const
-  {
-    RCLCPP_INFO(this->get_logger(), "I heard: '%s'", msg.data.c_str());
-  }
-  rclcpp::Subscription<std_msgs::msg::String>::SharedPtr subscription_;
+  rclcpp::Subscription<tutorial_interfaces::msg::MyNum>::SharedPtr subscription_;  // CHANGE
 };
 
 int main(int argc, char * argv[])

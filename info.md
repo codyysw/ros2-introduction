@@ -29,8 +29,8 @@ And it should set all the parameters stated in the code.
 Note: Topics are not included in this philosophy. We can put them in include/x.hpp file maybe ??
 
 ### TODO:
-data_filter should send a topic based on the external condition, not the timer - how to
+[DONE] data_filter should send a topic based on the external condition, not the timer - how to
 
 intra-proccess communication between heavily depended Nodes - when to use it?
 
-launch file - when to make it and how does it work?
+[DONE] launch file - when to make it and how does it work?
