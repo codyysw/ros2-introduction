@@ -1,10 +1,4 @@
 #include <memory>
-// #include <string>
-// #include <chrono>
-// #include <thread>
-// #include <fstream>
-// #include <sstream>
-#include <vector>
 #include <optional>
 
 #include "rclcpp/rclcpp.hpp"
@@ -13,10 +7,6 @@
 class PackageHandler
 {
 public:
-    PackageHandler() : m_bufferSum{0}, m_bufferSize{0}
-    {
-
-    }
     std::optional<float> flush() {
         if (!isReadyToFlush()) {
             return std::nullopt;
@@ -26,9 +16,9 @@ public:
         m_bufferSize = 0;
         return avg;
     }
-    void feedBuffer(const std_msgs::msg::Float32& msg)
+    void feedBuffer(float sample)
     {
-        m_bufferSum += msg.data;
+        m_bufferSum += sample;
         m_bufferSize++;
     }
 private:
@@ -41,21 +31,27 @@ private:
 class DataFilter : public rclcpp::Node
 {
 public:
-    DataFilter() : Node("data_filter")
+    explicit DataFilter() : Node("data_filter")
     {
+        m_publisher = this->create_publisher<std_msgs::msg::Float32>("agg_data", 10);
+
         auto raw_data_topic_callback = [this](const std_msgs::msg::Float32& msg) {
-            m_handler.feedBuffer(msg);
+            m_handler.feedBuffer(msg.data);
             auto flush = m_handler.flush();
             if (flush) {
-                RCLCPP_INFO(this->get_logger(), "[CPU USAGE]: %0.2f", *flush);
+                RCLCPP_INFO(this->get_logger(), "[CPU AVG USAGE]: %0.2f", *flush);
+                auto out_msg = std_msgs::msg::Float32();
+                out_msg.data = *flush;
+                this->m_publisher->publish(out_msg);
             }
-                
         };
-        m_subscription = this->create_subscription<std_msgs::msg::Float32>("raw_data", 10, raw_data_topic_callback);
+        m_subscription = this->create_subscription<std_msgs::msg::Float32>("raw_data", rclcpp::SensorDataQoS(), raw_data_topic_callback);
     }
 private:
     PackageHandler m_handler;
+    rclcpp::Publisher<std_msgs::msg::Float32>::SharedPtr m_publisher;
     rclcpp::Subscription<std_msgs::msg::Float32>::SharedPtr m_subscription;
+
 };
 
 int main(int argc, char **argv)

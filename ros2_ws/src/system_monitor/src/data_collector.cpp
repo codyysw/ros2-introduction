@@ -58,9 +58,9 @@ private:
 class DataCollector : public rclcpp::Node
 {
 public:
-    DataCollector() : Node("data_collector")
+    explicit DataCollector() : Node("data_collector")
     {
-        m_publisher = this->create_publisher<std_msgs::msg::Float32>("raw_data", 10);
+        m_publisher = this->create_publisher<std_msgs::msg::Float32>("raw_data", rclcpp::SensorDataQoS());
         auto timer_callback = [this]() -> void {
             auto msg = std_msgs::msg::Float32();
             msg.data = m_reader.get_usage();

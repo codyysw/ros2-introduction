@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.8)
 project(system_monitor)
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-  add_compile_options(-Wall -Wextra -Wpedantic)
+  add_compile_options(-Wall -Wextra -Wpedantic -Wshadow)
 endif()
 
 # find dependencies
@@ -22,9 +22,16 @@ ament_target_dependencies(data_filter
   std_msgs
 )
 
+add_executable(watchdog src/watchdog.cpp)
+ament_target_dependencies(watchdog
+  rclcpp
+  std_msgs
+)
+
 install(TARGETS
   data_collector
   data_filter
+  watchdog
   DESTINATION lib/${PROJECT_NAME}
 )
 
