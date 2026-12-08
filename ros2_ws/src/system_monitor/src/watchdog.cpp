@@ -2,7 +2,6 @@
 #include <optional>
 
 #include "rclcpp/rclcpp.hpp"
-//#include "std_msgs/msg/float32.hpp"
 #include "monitor_interfaces/msg/cpu_stats.hpp"
 
 namespace my_msg = monitor_interfaces::msg;

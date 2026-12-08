@@ -8,27 +8,23 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
-find_package(std_msgs REQUIRED)
 find_package(monitor_interfaces REQUIRED)
 
 add_executable(data_collector src/data_collector.cpp)
 ament_target_dependencies(data_collector
   rclcpp
-  std_msgs
   monitor_interfaces
 )
 
 add_executable(data_filter src/data_filter.cpp)
 ament_target_dependencies(data_filter
   rclcpp
-  std_msgs
   monitor_interfaces
 )
 
 add_executable(watchdog src/watchdog.cpp)
 ament_target_dependencies(watchdog
   rclcpp
-  std_msgs
   monitor_interfaces
 )
 
@@ -37,6 +33,11 @@ install(TARGETS
   data_filter
   watchdog
   DESTINATION lib/${PROJECT_NAME}
+)
+
+install(DIRECTORY
+  launch
+  DESTINATION share/${PROJECT_NAME}/
 )
 
 if(BUILD_TESTING)
