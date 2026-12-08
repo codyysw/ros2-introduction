@@ -66,7 +66,9 @@ void debugTopic(const rclcpp::Logger& logger, const monitor_interfaces::msg::Cpu
 class DataCollector : public rclcpp::Node
 {
 public:
-    explicit DataCollector() : Node("data_collector")
+    explicit DataCollector() 
+    : Node("data_collector"), 
+    s_sample_interval_ms(this->declare_parameter<int16_t>("sample_interval_ms", 50))
     {
         m_publisher = this->create_publisher<monitor_interfaces::msg::CpuSample>("raw_data", rclcpp::SensorDataQoS());
         auto timer_callback = [this]() -> void {
@@ -77,14 +79,14 @@ public:
             debugTopic(this->get_logger(), msg);
             this->m_publisher->publish(msg);
         };
-        m_timer = this->create_wall_timer(std::chrono::milliseconds(DELAY), timer_callback);
+        m_timer = this->create_wall_timer(std::chrono::milliseconds(s_sample_interval_ms), timer_callback);
     }
 
 private:
     CpuReader m_reader;
     rclcpp::Publisher<monitor_interfaces::msg::CpuSample>::SharedPtr m_publisher;
     rclcpp::TimerBase::SharedPtr m_timer;
-    constexpr static size_t DELAY = 50;
+    const size_t s_sample_interval_ms;
 };
 
 int main(int argc, char * argv[])

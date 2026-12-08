@@ -10,6 +10,8 @@ namespace my_msg = monitor_interfaces::msg;
 class PackageHandler
 {
 public:
+    PackageHandler(size_t max_buff) : max_buffer(max_buff) { }
+
     std::optional<my_msg::CpuStats> flush(const rclcpp::Time& time) {
         if (!isReadyToFlush()) {
             return std::nullopt;
@@ -36,8 +38,8 @@ public:
         m_minSample = std::min(sample, m_minSample);
     }
 private:
-    constexpr static size_t MAX_BUFFER = 10;
-    bool isReadyToFlush() const { return m_bufferSize >= MAX_BUFFER; }
+    const size_t max_buffer = 10;
+    bool isReadyToFlush() const { return m_bufferSize >= max_buffer; }
     float m_bufferSum = 0;
     size_t m_bufferSize = 0;
     float m_maxSample = 0;
@@ -61,7 +63,7 @@ void logCpuStats(const rclcpp::Logger& logger, const my_msg::CpuStats& msg)
 class DataFilter : public rclcpp::Node
 {
 public:
-    explicit DataFilter() : Node("data_filter")
+    explicit DataFilter() : Node("data_filter"), m_handler(this->declare_parameter<int8_t>("max_buffer", 10))
     {
         m_publisher = this->create_publisher<my_msg::CpuStats>("agg_data", 10);
 

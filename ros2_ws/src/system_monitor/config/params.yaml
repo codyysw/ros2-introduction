@@ -1,0 +1,6 @@
+data_collector:
+  ros__parameters:
+    sample_interval_ms: 10
+data_filter:
+  ros__parameters:
+    max_buffer: 500
