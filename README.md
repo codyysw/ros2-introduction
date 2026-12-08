@@ -49,7 +49,7 @@ docker compose cp ./on/pc ros2:/path/in/container # local -> docker
 ### Topic organization
 
 1. Always in `snake_case`
-2. organize in groups with `/` - TBA
+2. organize in groups with `/subgroup/topic` - TBI
 3. for now we will stick with describing all topics in readme and leaving the raw c-string in the code itself
 4. remappings might come in handy later on
 5. namespaces might also be useful to avoid some mess. to be investigated
