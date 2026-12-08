@@ -1,0 +1,4 @@
+std_msgs/Header header
+float32 avg_usage_percent
+float32 max_usage_percent
+uint32 sample_count

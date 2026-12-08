@@ -2,7 +2,10 @@
 #include <optional>
 
 #include "rclcpp/rclcpp.hpp"
-#include "std_msgs/msg/float32.hpp"
+//#include "std_msgs/msg/float32.hpp"
+#include "monitor_interfaces/msg/cpu_stats.hpp"
+
+namespace my_msg = monitor_interfaces::msg;
 
 namespace colors {
     constexpr auto kGreen = "\\033[32m";
@@ -35,15 +38,15 @@ class WatchDog : public rclcpp::Node
 public:
     explicit WatchDog() : Node("watchdog")
     {
-        auto agg_data_topic_callback = [this](const std_msgs::msg::Float32& msg)
+        auto agg_data_topic_callback = [this](const my_msg::CpuStats& msg)
         {
-            handleUsage(this->get_logger(), msg.data);
+            handleUsage(this->get_logger(), msg.avg_usage_percent);
         };
-        m_subscription = this->create_subscription<std_msgs::msg::Float32>("agg_data", 10, agg_data_topic_callback);
+        m_subscription = this->create_subscription<my_msg::CpuStats>("agg_data", 10, agg_data_topic_callback);
     }
 
 private:
-    rclcpp::Subscription<std_msgs::msg::Float32>::SharedPtr m_subscription;
+    rclcpp::Subscription<my_msg::CpuStats>::SharedPtr m_subscription;
 };
 
 int main(int argc, char** argv)

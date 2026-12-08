@@ -6,8 +6,7 @@
 #include <sstream>
 
 #include "rclcpp/rclcpp.hpp"
-#include "std_msgs/msg/float32.hpp"
-
+#include "monitor_interfaces/msg/cpu_sample.hpp"
 
 class CpuReader {
 public:
@@ -54,17 +53,28 @@ private:
   unsigned long long prev_idle_ = 0;
 };
 
+void debugTopic(const rclcpp::Logger& logger, const monitor_interfaces::msg::CpuSample& msg)
+{
+    RCLCPP_DEBUG_STREAM(
+        logger, 
+        "[ STAMP: " << msg.header.stamp.sec << "." << msg.header.stamp.nanosec
+        << " -- ID: " << msg.header.frame_id << " ]: "
+        << msg.usage_percent
+    );
+}
 
 class DataCollector : public rclcpp::Node
 {
 public:
     explicit DataCollector() : Node("data_collector")
     {
-        m_publisher = this->create_publisher<std_msgs::msg::Float32>("raw_data", rclcpp::SensorDataQoS());
+        m_publisher = this->create_publisher<monitor_interfaces::msg::CpuSample>("raw_data", rclcpp::SensorDataQoS());
         auto timer_callback = [this]() -> void {
-            auto msg = std_msgs::msg::Float32();
-            msg.data = m_reader.get_usage();
-            RCLCPP_DEBUG(this->get_logger(),"[CPU %%USAGE]: %.2f", msg.data);
+            auto msg = monitor_interfaces::msg::CpuSample();
+            msg.header.stamp = this->now();
+            msg.header.frame_id = "collector";
+            msg.usage_percent = m_reader.get_usage();
+            debugTopic(this->get_logger(), msg);
             this->m_publisher->publish(msg);
         };
         m_timer = this->create_wall_timer(std::chrono::milliseconds(DELAY), timer_callback);
@@ -72,7 +82,7 @@ public:
 
 private:
     CpuReader m_reader;
-    rclcpp::Publisher<std_msgs::msg::Float32>::SharedPtr m_publisher;
+    rclcpp::Publisher<monitor_interfaces::msg::CpuSample>::SharedPtr m_publisher;
     rclcpp::TimerBase::SharedPtr m_timer;
     constexpr static size_t DELAY = 50;
 };

@@ -3,54 +3,85 @@
 
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/float32.hpp"
+#include "monitor_interfaces/msg/cpu_sample.hpp"
+#include "monitor_interfaces/msg/cpu_stats.hpp"
+
+namespace my_msg = monitor_interfaces::msg;
 
 class PackageHandler
 {
 public:
-    std::optional<float> flush() {
+    std::optional<my_msg::CpuStats> flush(const rclcpp::Time& time) {
         if (!isReadyToFlush()) {
             return std::nullopt;
         }
         float avg = m_bufferSum / m_bufferSize;
+        auto msg = my_msg::CpuStats();
+        msg.header.frame_id = "filter";
+        msg.header.stamp = time;
+        msg.avg_usage_percent = avg;
+        msg.max_usage_percent = m_maxSample;
+        msg.sample_count = m_bufferSize;
+
         m_bufferSum = 0;
         m_bufferSize = 0;
-        return avg;
+        m_maxSample = 0;
+        m_minSample = 100;
+        return msg;
     }
     void feedBuffer(float sample)
     {
         m_bufferSum += sample;
         m_bufferSize++;
+        m_maxSample = std::max(sample, m_maxSample);
+        m_minSample = std::min(sample, m_minSample);
     }
 private:
     constexpr static size_t MAX_BUFFER = 10;
     bool isReadyToFlush() const { return m_bufferSize >= MAX_BUFFER; }
     float m_bufferSum = 0;
     size_t m_bufferSize = 0;
+    float m_maxSample = 0;
+    float m_minSample = 100;
 };
+
+void logCpuStats(const rclcpp::Logger& logger, const my_msg::CpuStats& msg)
+{
+    RCLCPP_INFO(
+        logger,
+        "[%d.%09u | %s] CPU AVG: %.2f%% | MAX: %.2f%% (samples: %u)",
+        msg.header.stamp.sec,
+        msg.header.stamp.nanosec,
+        msg.header.frame_id.c_str(),
+        msg.avg_usage_percent,
+        msg.max_usage_percent,
+        msg.sample_count
+    );
+}
 
 class DataFilter : public rclcpp::Node
 {
 public:
     explicit DataFilter() : Node("data_filter")
     {
-        m_publisher = this->create_publisher<std_msgs::msg::Float32>("agg_data", 10);
+        m_publisher = this->create_publisher<my_msg::CpuStats>("agg_data", 10);
 
-        auto raw_data_topic_callback = [this](const std_msgs::msg::Float32& msg) {
-            m_handler.feedBuffer(msg.data);
-            auto flush = m_handler.flush();
+        auto raw_data_topic_callback = [this](const monitor_interfaces::msg::CpuSample& msg) {
+            m_handler.feedBuffer(msg.usage_percent);
+            auto flush = m_handler.flush(this->now());
             if (flush) {
-                RCLCPP_INFO(this->get_logger(), "[CPU AVG USAGE]: %0.2f", *flush);
-                auto out_msg = std_msgs::msg::Float32();
-                out_msg.data = *flush;
+                logCpuStats(this->get_logger(), *flush);
+                auto out_msg = my_msg::CpuStats();
+                out_msg = *flush;
                 this->m_publisher->publish(out_msg);
             }
         };
-        m_subscription = this->create_subscription<std_msgs::msg::Float32>("raw_data", rclcpp::SensorDataQoS(), raw_data_topic_callback);
+        m_subscription = this->create_subscription<monitor_interfaces::msg::CpuSample>("raw_data", rclcpp::SensorDataQoS(), raw_data_topic_callback);
     }
 private:
     PackageHandler m_handler;
-    rclcpp::Publisher<std_msgs::msg::Float32>::SharedPtr m_publisher;
-    rclcpp::Subscription<std_msgs::msg::Float32>::SharedPtr m_subscription;
+    rclcpp::Publisher<my_msg::CpuStats>::SharedPtr m_publisher;
+    rclcpp::Subscription<monitor_interfaces::msg::CpuSample>::SharedPtr m_subscription;
 
 };
 

@@ -130,3 +130,7 @@ alias sws='source /ros2_ws/install/setup.bash'
 
 # MY OWN COMMAND PROMPT:
 PS1="[\e[0;32m\u\e[m@\e[0;35m\h\e[m \e[0;35m\w\e[m]\$ "
+
+
+# ROS 2 specific aliases
+alias rdep='rosdep install -i --from-path src --rosdistro jazzy -y'
