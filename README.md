@@ -3,6 +3,13 @@ This repo is a sandbox for learning Docker and ROS 2 basics.
 
 ## DOCKER CHEATSHEET
 
+### Build the container
+```bash
+docker compose up -d                    # start the container (builds the image only if it doesn't exist)
+docker compose up -d --build            # rebuild the image and recreate the container if it changed
+docker compose up -d --force-recreate   # recreate the container without rebuilding - e.g. after editing a config file
+```
+
 ### Enter the container from CLI
 ```bash
 docker compose exec ros2 bash                                  # as default user
